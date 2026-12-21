@@ -1,8 +1,11 @@
-import { CameraType, CameraView, useCameraPermissions } from 'expo-camera';
-import { useState } from 'react';
+import { CameraMode, CameraType, CameraView, useCameraPermissions } from 'expo-camera';
+import { useRef, useState } from 'react';
 import { Button, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 export default function App() {
+  const ref = useRef<CameraView>(null);
+  const isRecording = useRef(false);
+  const [mode, setMode] = useState<CameraMode>("picture");
   const [facing, setFacing] = useState<CameraType>('back');
   const [permission, requestPermission] = useCameraPermissions();
 
@@ -25,10 +28,40 @@ export default function App() {
     setFacing(current => (current === 'back' ? 'front' : 'back'));
   }
 
+  const takePicture = async () => {
+    const photo = await ref.current?.takePictureAsync();
+    alert(photo?.uri)
+  };
+
+  const startRecording = async () => {
+    isRecording.current = true;
+    setMode('video');
+    try {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      const video = await ref.current?.recordAsync();
+      alert(video?.uri);
+    } catch (error) {
+      alert('Recording failed');
+    } finally {
+      setMode('picture');
+    }
+  };
+
+  function onPressOut() {
+    if (isRecording.current === true) {
+      isRecording.current = false;
+      ref.current?.stopRecording();
+    }
+  }
+
   return (
     <View style={styles.container}>
-      <CameraView style={styles.camera} facing={facing} />
+      <CameraView ref={ref} style={styles.camera} facing={facing} mode={mode} mute />
       <View style={styles.buttonContainer}>
+        <TouchableOpacity style={styles.button} onPress={takePicture} onLongPress={startRecording} onPressOut={onPressOut} >
+          <Text style={styles.text}>Take Picture</Text>
+        </TouchableOpacity>
+
         <TouchableOpacity style={styles.button} onPress={toggleCameraFacing}>
           <Text style={styles.text}>Flip Camera</Text>
         </TouchableOpacity>
