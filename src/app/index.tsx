@@ -41,7 +41,7 @@ export default function App() {
     return (
       <View style={styles.container}>
         <Text style={styles.message}>
-          We need camera and microphone permissions
+          We need camera, microphone and media access permissions
         </Text>
         <Button onPress={requestAllPermissions} title="grant permission" />
       </View>
@@ -53,11 +53,14 @@ export default function App() {
   }
 
   const takePicture = async () => {
-    const photo = await ref.current?.takePictureAsync();
-    alert(photo?.uri);
-    if (photo?.uri) {
-      Asset.create(photo?.uri);
-      alert("SAVED");
+    try {
+      const photo = await ref.current?.takePictureAsync();
+      if (photo) {
+        await Asset.create(photo.uri);
+        alert("SAVED");
+      }
+    } catch (error) {
+      alert("ERROR SAVING");
     }
   };
 
@@ -68,9 +71,8 @@ export default function App() {
       await new Promise((resolve) => setTimeout(resolve, 500));
       if (!isRecording.current) return;
       const video = await ref.current?.recordAsync();
-      alert(video?.uri);
-      if (video?.uri) {
-        Asset.create(video?.uri);
+      if (video) {
+        await Asset.create(video.uri);
         alert("SAVED");
       }
     } catch (error) {
