@@ -1,49 +1,64 @@
-import { CameraMode, CameraType, CameraView, useCameraPermissions } from 'expo-camera';
-import { useRef, useState } from 'react';
-import { Button, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  CameraMode,
+  CameraType,
+  CameraView,
+  useCameraPermissions,
+  useMicrophonePermissions,
+} from "expo-camera";
+import { useRef, useState } from "react";
+import { Button, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 export default function App() {
   const ref = useRef<CameraView>(null);
   const isRecording = useRef(false);
   const [mode, setMode] = useState<CameraMode>("picture");
-  const [facing, setFacing] = useState<CameraType>('back');
-  const [permission, requestPermission] = useCameraPermissions();
+  const [facing, setFacing] = useState<CameraType>("back");
+  const [cameraPermission, requestCameraPermission] = useCameraPermissions();
+  const [micPermission, requestMicPermission] = useMicrophonePermissions();
 
-  if (!permission) {
-    // Camera permissions are still loading.
+  async function requestAllPermissions() {
+    await requestCameraPermission();
+    await requestMicPermission();
+  }
+
+  if (!cameraPermission || !micPermission) {
+    // still loading.
     return <View />;
   }
 
-  if (!permission.granted) {
-    // Camera permissions are not granted yet.
+  if (!cameraPermission.granted || !micPermission.granted) {
+    // permissions are not granted yet.
     return (
       <View style={styles.container}>
-        <Text style={styles.message}>We need your permission to show the camera</Text>
-        <Button onPress={requestPermission} title="grant permission" />
+        <Text style={styles.message}>
+          We need camera and microphone permissions
+        </Text>
+        <Button onPress={requestAllPermissions} title="grant permission" />
       </View>
     );
   }
 
   function toggleCameraFacing() {
-    setFacing(current => (current === 'back' ? 'front' : 'back'));
+    setFacing((current) => (current === "back" ? "front" : "back"));
   }
 
   const takePicture = async () => {
     const photo = await ref.current?.takePictureAsync();
-    alert(photo?.uri)
+    alert(photo?.uri);
   };
 
   const startRecording = async () => {
     isRecording.current = true;
-    setMode('video');
+    setMode("video");
     try {
-      await new Promise(resolve => setTimeout(resolve, 500));
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      if (!isRecording.current) return;
       const video = await ref.current?.recordAsync();
       alert(video?.uri);
     } catch (error) {
-      alert('Recording failed');
+      alert("Recording failed");
     } finally {
-      setMode('picture');
+      setMode("picture");
     }
   };
 
@@ -56,9 +71,14 @@ export default function App() {
 
   return (
     <View style={styles.container}>
-      <CameraView ref={ref} style={styles.camera} facing={facing} mode={mode} mute />
+      <CameraView ref={ref} style={styles.camera} facing={facing} mode={mode} />
       <View style={styles.buttonContainer}>
-        <TouchableOpacity style={styles.button} onPress={takePicture} onLongPress={startRecording} onPressOut={onPressOut} >
+        <TouchableOpacity
+          style={styles.button}
+          onPress={takePicture}
+          onLongPress={startRecording}
+          onPressOut={onPressOut}
+        >
           <Text style={styles.text}>Take Picture</Text>
         </TouchableOpacity>
 
@@ -73,31 +93,31 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   message: {
-    textAlign: 'center',
+    textAlign: "center",
     paddingBottom: 10,
   },
   camera: {
     flex: 1,
   },
   buttonContainer: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 64,
-    flexDirection: 'column',
-    backgroundColor: 'transparent',
-    width: '100%',
+    flexDirection: "column",
+    backgroundColor: "transparent",
+    width: "100%",
     paddingVertical: 16,
   },
   button: {
     flex: 1,
-    alignItems: 'center',
+    alignItems: "center",
     padding: 8,
   },
   text: {
     fontSize: 24,
-    fontWeight: 'bold',
-    color: 'white',
+    fontWeight: "bold",
+    color: "white",
   },
 });
