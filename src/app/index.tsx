@@ -5,6 +5,7 @@ import {
   useCameraPermissions,
   useMicrophonePermissions,
 } from "expo-camera";
+import { Asset, usePermissions } from "expo-media-library";
 import { useRef, useState } from "react";
 import { Button, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
@@ -15,18 +16,27 @@ export default function App() {
   const [facing, setFacing] = useState<CameraType>("back");
   const [cameraPermission, requestCameraPermission] = useCameraPermissions();
   const [micPermission, requestMicPermission] = useMicrophonePermissions();
+  const [mediaPermission, requestMediaPermission] = usePermissions({
+    writeOnly: true,
+    granularPermissions: ["photo"],
+  });
 
   async function requestAllPermissions() {
     await requestCameraPermission();
     await requestMicPermission();
+    await requestMediaPermission();
   }
 
-  if (!cameraPermission || !micPermission) {
+  if (!cameraPermission || !micPermission || !mediaPermission) {
     // still loading.
     return <View />;
   }
 
-  if (!cameraPermission.granted || !micPermission.granted) {
+  if (
+    !cameraPermission.granted ||
+    !micPermission.granted ||
+    !mediaPermission.granted
+  ) {
     // permissions are not granted yet.
     return (
       <View style={styles.container}>
@@ -45,6 +55,10 @@ export default function App() {
   const takePicture = async () => {
     const photo = await ref.current?.takePictureAsync();
     alert(photo?.uri);
+    if (photo?.uri) {
+      Asset.create(photo?.uri);
+      alert("SAVED");
+    }
   };
 
   const startRecording = async () => {
@@ -55,6 +69,10 @@ export default function App() {
       if (!isRecording.current) return;
       const video = await ref.current?.recordAsync();
       alert(video?.uri);
+      if (video?.uri) {
+        Asset.create(video?.uri);
+        alert("SAVED");
+      }
     } catch (error) {
       alert("Recording failed");
     } finally {
