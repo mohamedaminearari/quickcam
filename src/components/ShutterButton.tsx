@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 
 type Props = {
   onPress: () => void;
@@ -13,25 +13,21 @@ export default function ShutterButton({
 }: Props) {
   return (
     <TouchableOpacity
-      style={styles.button}
       onPress={onPress}
       onLongPress={onLongPress}
       onPressOut={onPressOut}
     >
-      <Text style={styles.text}>Take Picture</Text>
+      <View style={styles.circle} />
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
-  button: {
-    flex: 1,
-    alignItems: "center",
-    padding: 8,
-  },
-  text: {
-    fontSize: 24,
-    fontWeight: "bold",
-    color: "white",
+  circle: {
+    width: 80,
+    height: 80,
+    borderWidth: 5,
+    borderRadius: 40,
+    borderColor: "#fff",
   },
 });

@@ -1,6 +1,7 @@
 import { CameraType, CameraView } from "expo-camera";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import FlipButton from "@/components/FlipButton";
 import PermissionScreen from "@/components/PermissionScreen";
@@ -10,12 +11,13 @@ import useAppPermissions from "@/hooks/useAppPermissions";
 import useCapture from "@/hooks/useCapture";
 
 export default function App() {
+  const insets = useSafeAreaInsets();
   const [facing, setFacing] = useState<CameraType>("back");
   const { isLoading, allGranted, requestAllPermissions } = useAppPermissions();
   const { ref, mode, takePicture, startRecording, onPressOut } = useCapture();
 
   if (isLoading) {
-    return <View />;
+    return <View style={{ flex: 1, backgroundColor: "#000" }} />;
   }
 
   if (!allGranted) {
@@ -27,15 +29,32 @@ export default function App() {
   }
 
   return (
-    <View style={styles.container}>
-      <CameraView ref={ref} style={styles.camera} facing={facing} mode={mode} />
+    <View
+      style={[
+        styles.container,
+        { paddingTop: insets.top, paddingBottom: insets.bottom },
+      ]}
+    >
+      <View style={styles.topBar} />
+      <CameraView
+        ref={ref}
+        style={styles.camera}
+        facing={facing}
+        mode={mode}
+        ratio="4:3"
+      />
       <View style={styles.buttonContainer}>
-        <ShutterButton
-          onPress={takePicture}
-          onLongPress={startRecording}
-          onPressOut={onPressOut}
-        />
-        <FlipButton onPress={toggleCameraFacing} />
+        <View style={styles.cell} />
+        <View style={styles.cell}>
+          <ShutterButton
+            onPress={takePicture}
+            onLongPress={startRecording}
+            onPressOut={onPressOut}
+          />
+        </View>
+        <View style={styles.cell}>
+          <FlipButton onPress={toggleCameraFacing} />
+        </View>
       </View>
     </View>
   );
@@ -44,17 +63,22 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: "center",
+    backgroundColor: "#000",
   },
-  camera: {
+  topBar: {
     flex: 1,
   },
-  buttonContainer: {
-    position: "absolute",
-    bottom: 64,
-    flexDirection: "column",
-    backgroundColor: "transparent",
+  camera: {
     width: "100%",
-    paddingVertical: 16,
+    aspectRatio: 3 / 4,
+  },
+  buttonContainer: {
+    flex: 3,
+    flexDirection: "row",
+  },
+  cell: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

@@ -7,10 +7,15 @@ type Props = {
 export default function PermissionScreen({ onPress }: Props) {
   return (
     <View style={styles.container}>
-      <Text style={styles.message}>
-        We need camera, microphone and media access permissions
-      </Text>
-      <Button onPress={onPress} title="grant permission" />
+      <View style={styles.cell} />
+      <View style={styles.cell}>
+        <Text style={styles.message}>
+          We need camera, microphone and media access permissions
+        </Text>
+      </View>
+      <View style={styles.cell}>
+        <Button onPress={onPress} title="grant permission" />
+      </View>
     </View>
   );
 }
@@ -18,10 +23,15 @@ export default function PermissionScreen({ onPress }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: "center",
+    flexDirection: "column",
   },
   message: {
+    fontSize: 20,
     textAlign: "center",
-    paddingBottom: 10,
+  },
+  cell: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
   },
 });
