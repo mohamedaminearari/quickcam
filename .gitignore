@@ -1,7 +1,7 @@
 # Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
 
 # added by me
-.vscode
+.vscode/
 
 # dependencies
 node_modules/
