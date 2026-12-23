@@ -4,7 +4,8 @@ import { useRef, useState } from "react";
 
 export default function useCapture() {
   const ref = useRef<CameraView>(null);
-  const isRecording = useRef(false);
+  const isRecordingRef = useRef(false);
+  const [isRecording, setIsRecording] = useState(false);
   const [mode, setMode] = useState<CameraMode>("picture");
 
   const takePicture = async () => {
@@ -19,11 +20,12 @@ export default function useCapture() {
   };
 
   const startRecording = async () => {
-    isRecording.current = true;
+    isRecordingRef.current = true;
+    setIsRecording(true);
     setMode("video");
     try {
       await new Promise((resolve) => setTimeout(resolve, 500));
-      if (!isRecording.current) return;
+      if (!isRecordingRef.current) return;
       const video = await ref.current?.recordAsync();
       if (video) {
         await Asset.create(video.uri);
@@ -31,16 +33,19 @@ export default function useCapture() {
     } catch (error) {
       alert("Recording failed");
     } finally {
+      isRecordingRef.current = false;
+      setIsRecording(false);
       setMode("picture");
     }
   };
 
   function onPressOut() {
-    if (isRecording.current === true) {
-      isRecording.current = false;
+    if (isRecordingRef.current === true) {
+      isRecordingRef.current = false;
+      setIsRecording(false);
       ref.current?.stopRecording();
     }
   }
 
-  return { ref, mode, takePicture, startRecording, onPressOut };
+  return { ref, mode, isRecording, takePicture, startRecording, onPressOut };
 }

@@ -14,7 +14,8 @@ export default function App() {
   const insets = useSafeAreaInsets();
   const [facing, setFacing] = useState<CameraType>("back");
   const { isLoading, allGranted, requestAllPermissions } = useAppPermissions();
-  const { ref, mode, takePicture, startRecording, onPressOut } = useCapture();
+  const { ref, mode, isRecording, takePicture, startRecording, onPressOut } =
+    useCapture();
 
   if (isLoading) {
     return <View style={{ flex: 1, backgroundColor: "#000" }} />;
@@ -50,6 +51,7 @@ export default function App() {
             onPress={takePicture}
             onLongPress={startRecording}
             onPressOut={onPressOut}
+            isRecording={isRecording}
           />
         </View>
         <View style={styles.cell}>

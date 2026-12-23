@@ -4,12 +4,14 @@ type Props = {
   onPress: () => void;
   onLongPress: () => void;
   onPressOut: () => void;
+  isRecording: boolean;
 };
 
 export default function ShutterButton({
   onPress,
   onLongPress,
   onPressOut,
+  isRecording,
 }: Props) {
   return (
     <TouchableOpacity
@@ -17,7 +19,7 @@ export default function ShutterButton({
       onLongPress={onLongPress}
       onPressOut={onPressOut}
     >
-      <View style={styles.circle} />
+      <View style={[styles.circle, isRecording && styles.circleRecording]} />
     </TouchableOpacity>
   );
 }
@@ -29,5 +31,8 @@ const styles = StyleSheet.create({
     borderWidth: 5,
     borderRadius: 40,
     borderColor: "#fff",
+  },
+  circleRecording: {
+    borderColor: "red",
   },
 });
