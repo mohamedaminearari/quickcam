@@ -23,7 +23,10 @@ export default function useCapture() {
 
   const takePicture = async () => {
     try {
-      const { filePath } = await photoOutput.capturePhotoToFile({}, {});
+      const { filePath } = await photoOutput.capturePhotoToFile(
+        { enableShutterSound: false },
+        {},
+      );
       await Asset.create("file://" + filePath);
     } catch (error) {
       alert("ERROR SAVING");
