@@ -1,19 +1,30 @@
-import { CameraMode, CameraView } from "expo-camera";
 import { Asset } from "expo-media-library";
 import { useRef, useState } from "react";
 
+import {
+  Recorder,
+  usePhotoOutput,
+  useVideoOutput,
+} from "react-native-vision-camera";
+
 export default function useCapture() {
-  const ref = useRef<CameraView>(null);
   const isRecordingRef = useRef(false);
   const [isRecording, setIsRecording] = useState(false);
-  const [mode, setMode] = useState<CameraMode>("picture");
+
+  const recorderRef = useRef<Recorder>(null);
+
+  const photoOutput = usePhotoOutput();
+  const videoOutput = useVideoOutput({ enableAudio: true });
+
+  function resetRecording() {
+    isRecordingRef.current = false;
+    setIsRecording(false);
+  }
 
   const takePicture = async () => {
     try {
-      const photo = await ref.current?.takePictureAsync();
-      if (photo) {
-        await Asset.create(photo.uri);
-      }
+      const { filePath } = await photoOutput.capturePhotoToFile({}, {});
+      await Asset.create("file://" + filePath);
     } catch (error) {
       alert("ERROR SAVING");
     }
@@ -22,30 +33,42 @@ export default function useCapture() {
   const startRecording = async () => {
     isRecordingRef.current = true;
     setIsRecording(true);
-    setMode("video");
     try {
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      const recorder = await videoOutput.createRecorder({});
       if (!isRecordingRef.current) return;
-      const video = await ref.current?.recordAsync();
-      if (video) {
-        await Asset.create(video.uri);
-      }
+      recorderRef.current = recorder;
+      await recorder.startRecording(
+        async (path) => {
+          try {
+            await Asset.create("file://" + path);
+          } catch (error) {
+            alert("saving the Recording failed");
+          }
+        },
+        (error) => {
+          alert("Recording failed");
+          resetRecording();
+        },
+      );
     } catch (error) {
       alert("Recording failed");
-    } finally {
-      isRecordingRef.current = false;
-      setIsRecording(false);
-      setMode("picture");
+      resetRecording();
     }
   };
 
   function onPressOut() {
     if (isRecordingRef.current === true) {
-      isRecordingRef.current = false;
-      setIsRecording(false);
-      ref.current?.stopRecording();
+      resetRecording();
+      recorderRef.current?.stopRecording();
     }
   }
 
-  return { ref, mode, isRecording, takePicture, startRecording, onPressOut };
+  return {
+    isRecording,
+    photoOutput,
+    videoOutput,
+    takePicture,
+    startRecording,
+    onPressOut,
+  };
 }

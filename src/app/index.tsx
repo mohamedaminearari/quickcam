@@ -1,7 +1,8 @@
-import { CameraType, CameraView } from "expo-camera";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { Camera, TargetCameraPosition } from "react-native-vision-camera";
 
 import FlipButton from "@/components/FlipButton";
 import PermissionScreen from "@/components/PermissionScreen";
@@ -12,10 +13,16 @@ import useCapture from "@/hooks/useCapture";
 
 export default function App() {
   const insets = useSafeAreaInsets();
-  const [facing, setFacing] = useState<CameraType>("back");
+  const [facing, setFacing] = useState<TargetCameraPosition>("back");
   const { isLoading, allGranted, requestAllPermissions } = useAppPermissions();
-  const { ref, mode, isRecording, takePicture, startRecording, onPressOut } =
-    useCapture();
+  const {
+    isRecording,
+    photoOutput,
+    videoOutput,
+    takePicture,
+    startRecording,
+    onPressOut,
+  } = useCapture();
 
   if (isLoading) {
     return <View style={{ flex: 1, backgroundColor: "#000" }} />;
@@ -37,12 +44,11 @@ export default function App() {
       ]}
     >
       <View style={styles.topBar} />
-      <CameraView
-        ref={ref}
+      <Camera
         style={styles.camera}
-        facing={facing}
-        mode={mode}
-        ratio="4:3"
+        isActive={true}
+        device={facing}
+        outputs={[photoOutput, videoOutput]}
       />
       <View style={styles.buttonContainer}>
         <View style={styles.cell} />
