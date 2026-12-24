@@ -6,5 +6,3 @@
 - Zoom gesture while holding
 - the image taken are flipped (mirrored if you will) but the video is correct
 - Settings
-
-- note: the .vscode/ folder that i added to the .gitignore isnt being ignored for some reason why i that...
