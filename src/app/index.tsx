@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Linking, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Camera, TargetCameraPosition } from "react-native-vision-camera";
 
 import FlipButton from "@/components/FlipButton";
+import GalleryButton from "@/components/GalleryButton";
 import PermissionScreen from "@/components/PermissionScreen";
 import ShutterButton from "@/components/ShutterButton";
 
@@ -36,6 +37,14 @@ export default function App() {
     setFacing((current) => (current === "back" ? "front" : "back"));
   }
 
+  async function openGallery() {
+    try {
+      await Linking.openURL("content://media/external/images/media");
+    } catch (error) {
+      alert("couldnt open gallery");
+    }
+  }
+
   return (
     <View
       style={[
@@ -51,7 +60,9 @@ export default function App() {
         outputs={[photoOutput, videoOutput]}
       />
       <View style={styles.buttonContainer}>
-        <View style={styles.cell} />
+        <View style={styles.cell}>
+          <GalleryButton onPress={openGallery} />
+        </View>
         <View style={styles.cell}>
           <ShutterButton
             onPress={takePicture}
