@@ -55,14 +55,26 @@ export default function App() {
         { paddingTop: insets.top, paddingBottom: insets.bottom },
       ]}
     >
-      <View style={styles.topBar} />
       <Camera
-        style={styles.camera}
+        style={StyleSheet.absoluteFill}
         isActive={true}
         device={facing}
         outputs={[photoOutput, videoOutput]}
+        constraints={[
+          { resolutionBias: photoOutput },
+          { resolutionBias: videoOutput },
+        ]}
+        resizeMode="cover"
       />
-      <View style={styles.buttonContainer}>
+      <View
+        style={[
+          styles.topBar,
+          { height: 56 + insets.top, paddingTop: insets.top },
+        ]}
+      >
+        {/* future settings goes in here */}
+      </View>
+      <View style={[styles.bottomBar, { paddingBottom: insets.bottom + 24 }]}>
         <View style={styles.cell}>
           <GalleryButton onPress={openGallery} />
         </View>
@@ -88,15 +100,21 @@ const styles = StyleSheet.create({
     backgroundColor: "#000",
   },
   topBar: {
-    flex: 1,
-  },
-  camera: {
-    width: "100%",
-    aspectRatio: 3 / 4,
-  },
-  buttonContainer: {
-    flex: 3,
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
     flexDirection: "row",
+    alignItems: "center",
+  },
+  bottomBar: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingTop: 24,
   },
   cell: {
     flex: 1,

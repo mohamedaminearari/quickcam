@@ -2,6 +2,7 @@ import { Asset } from "expo-media-library";
 import { useRef, useState } from "react";
 
 import {
+  CommonResolutions,
   Recorder,
   usePhotoOutput,
   useVideoOutput,
@@ -14,8 +15,13 @@ export default function useCapture() {
 
   const recorderRef = useRef<Recorder>(null);
 
-  const photoOutput = usePhotoOutput();
-  const videoOutput = useVideoOutput({ enableAudio: true });
+  const photoOutput = usePhotoOutput({
+    targetResolution: CommonResolutions.UHD_16_9,
+  });
+  const videoOutput = useVideoOutput({
+    enableAudio: true,
+    targetResolution: CommonResolutions.FHD_16_9,
+  });
 
   function resetRecording() {
     isRecordingRef.current = false;
