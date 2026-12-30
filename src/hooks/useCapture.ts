@@ -8,6 +8,7 @@ import {
 } from "react-native-vision-camera";
 
 export default function useCapture() {
+  const [assetId, setAssetId] = useState("");
   const isRecordingRef = useRef(false);
   const [isRecording, setIsRecording] = useState(false);
 
@@ -21,13 +22,18 @@ export default function useCapture() {
     setIsRecording(false);
   }
 
+  async function saveToGallery(path: string) {
+    const asset = await Asset.create("file://" + path);
+    setAssetId(asset.id);
+  }
+
   const takePicture = async () => {
     try {
       const { filePath } = await photoOutput.capturePhotoToFile(
         { enableShutterSound: false },
         {},
       );
-      await Asset.create("file://" + filePath);
+      await saveToGallery(filePath);
     } catch (error) {
       alert("ERROR SAVING");
     }
@@ -43,7 +49,7 @@ export default function useCapture() {
       await recorder.startRecording(
         async (path) => {
           try {
-            await Asset.create("file://" + path);
+            await await saveToGallery(path);
           } catch (error) {
             alert("saving the Recording failed");
           }
@@ -67,6 +73,7 @@ export default function useCapture() {
   }
 
   return {
+    assetId,
     isRecording,
     photoOutput,
     videoOutput,

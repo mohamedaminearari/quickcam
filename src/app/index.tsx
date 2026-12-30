@@ -17,6 +17,7 @@ export default function App() {
   const [facing, setFacing] = useState<TargetCameraPosition>("back");
   const { isLoading, allGranted, requestAllPermissions } = useAppPermissions();
   const {
+    assetId,
     isRecording,
     photoOutput,
     videoOutput,
@@ -39,7 +40,9 @@ export default function App() {
 
   async function openGallery() {
     try {
-      await Linking.openURL("content://media/external/images/media");
+      await Linking.openURL(
+        assetId ? assetId : "content://media/external/images/media",
+      );
     } catch (error) {
       alert("couldnt open gallery");
     }
