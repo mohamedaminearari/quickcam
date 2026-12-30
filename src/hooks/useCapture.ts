@@ -8,7 +8,11 @@ import {
   useVideoOutput,
 } from "react-native-vision-camera";
 
-export default function useCapture() {
+type Props = {
+  flash: string;
+};
+
+export default function useCapture({ flash }: Props) {
   const [assetId, setAssetId] = useState("");
   const isRecordingRef = useRef(false);
   const [isRecording, setIsRecording] = useState(false);
@@ -16,7 +20,7 @@ export default function useCapture() {
   const recorderRef = useRef<Recorder>(null);
 
   const photoOutput = usePhotoOutput({
-    targetResolution: CommonResolutions.UHD_16_9,
+    targetResolution: CommonResolutions.FHD_16_9,
   });
   const videoOutput = useVideoOutput({
     enableAudio: true,
@@ -36,7 +40,7 @@ export default function useCapture() {
   const takePicture = async () => {
     try {
       const { filePath } = await photoOutput.capturePhotoToFile(
-        { enableShutterSound: false },
+        { enableShutterSound: false, flashMode: flash === "on" ? "on" : "off" },
         {},
       );
       await saveToGallery(filePath);

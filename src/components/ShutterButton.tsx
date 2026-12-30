@@ -1,4 +1,5 @@
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { TouchableOpacity } from "react-native";
 
 type Props = {
   onPress: () => void;
@@ -18,21 +19,13 @@ export default function ShutterButton({
       onPress={onPress}
       onLongPress={onLongPress}
       onPressOut={onPressOut}
+      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
     >
-      <View style={[styles.circle, isRecording && styles.circleRecording]} />
+      {isRecording ? (
+        <Ionicons name="stop-circle-outline" size={88} color="white" />
+      ) : (
+        <Ionicons name="aperture-outline" size={88} color="white" />
+      )}
     </TouchableOpacity>
   );
 }
-
-const styles = StyleSheet.create({
-  circle: {
-    width: 80,
-    height: 80,
-    borderWidth: 5,
-    borderRadius: 40,
-    borderColor: "#fff",
-  },
-  circleRecording: {
-    borderColor: "red",
-  },
-});
