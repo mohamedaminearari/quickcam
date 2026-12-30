@@ -81,12 +81,7 @@ export default function App() {
         // enableSmoothAutoFocus={true}
         // enableNativeTapToFocusGesture={true}
       />
-      <View
-        style={[
-          styles.topBar,
-          { height: 56 + insets.top, paddingTop: insets.top },
-        ]}
-      >
+      <View style={[styles.topBar, { paddingTop: insets.top + 12 }]}>
         <View />
         <View />
         <FlashButton flash={flash} onPress={toggleCameraFlash} />
@@ -117,16 +112,19 @@ const styles = StyleSheet.create({
     right: 0,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-around",
+    justifyContent: "space-between",
+    paddingHorizontal: 24,
+    paddingBottom: 24,
   },
   bottomBar: {
     position: "absolute",
     bottom: 0,
     left: 0,
     right: 0,
-    paddingTop: 24,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-around",
+    justifyContent: "space-between",
+    paddingHorizontal: 24,
+    paddingTop: 24,
   },
 });
