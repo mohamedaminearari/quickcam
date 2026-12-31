@@ -17,6 +17,8 @@ export default function useCapture({ flash }: Props) {
   const isRecordingRef = useRef(false);
   const [isRecording, setIsRecording] = useState(false);
 
+  const [isLocked, setIsLocked] = useState(false);
+
   const recorderRef = useRef<Recorder>(null);
 
   const photoOutput = usePhotoOutput({
@@ -30,6 +32,13 @@ export default function useCapture({ flash }: Props) {
   function resetRecording() {
     isRecordingRef.current = false;
     setIsRecording(false);
+    setIsLocked(false);
+  }
+
+  function lockRecording() {
+    if (isRecordingRef.current) {
+      setIsLocked(true);
+    }
   }
 
   async function saveToGallery(path: string) {
@@ -84,11 +93,13 @@ export default function useCapture({ flash }: Props) {
 
   return {
     assetId,
+    isLocked,
     isRecording,
     photoOutput,
     videoOutput,
     takePicture,
     startRecording,
     onPressOut,
+    lockRecording,
   };
 }

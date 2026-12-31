@@ -1,11 +1,16 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+const ZOOM_STEP = 0.05;
+const ZOOM_PER_PIXEL = 0.02;
+
 import {
   Camera,
+  CameraRef,
   FlashMode,
   TargetCameraPosition,
+  useCameraDevice,
 } from "react-native-vision-camera";
 
 import FlashButton from "@/components/FlashButton";
@@ -24,13 +29,17 @@ export default function App() {
   const { isLoading, allGranted, requestAllPermissions } = useAppPermissions();
   const {
     assetId,
+    isLocked,
     isRecording,
     photoOutput,
     videoOutput,
     takePicture,
     startRecording,
     onPressOut,
+    lockRecording,
   } = useCapture({ flash });
+  const device = useCameraDevice(facing);
+  const cameraRef = useRef<CameraRef>(null);
 
   if (isLoading) {
     return <View style={{ flex: 1, backgroundColor: "#000" }} />;
@@ -58,6 +67,28 @@ export default function App() {
     }
   }
 
+  if (!device) {
+    return <View />;
+  }
+
+  const applyZoom = async (value: number) => {
+    try {
+      await cameraRef.current?.controller?.setZoom(value);
+    } catch (error) {}
+  };
+
+  const handleDrag = (distanceUp: number) => {
+    const wanted =
+      Math.round((1 + distanceUp * ZOOM_PER_PIXEL) / ZOOM_STEP) * ZOOM_STEP;
+
+    applyZoom(Math.min(Math.max(wanted, device.minZoom), device.maxZoom));
+  };
+
+  const handleRelease = () => {
+    onPressOut();
+    applyZoom(1);
+  };
+
   return (
     <View
       style={[
@@ -68,16 +99,17 @@ export default function App() {
       <Camera
         style={StyleSheet.absoluteFill}
         isActive={true}
-        device={facing}
+        device={device}
         outputs={[photoOutput, videoOutput]}
         constraints={[
           { fps: 60 },
           { resolutionBias: photoOutput },
           { resolutionBias: videoOutput },
         ]}
-        resizeMode="contain"
-        enableNativeZoomGesture={true}
+        resizeMode="cover"
+        ref={cameraRef}
 
+        // enableNativeZoomGesture={true}
         // enableSmoothAutoFocus={true}
         // enableNativeTapToFocusGesture={true}
       />
@@ -91,7 +123,10 @@ export default function App() {
         <ShutterButton
           onPress={takePicture}
           onLongPress={startRecording}
-          onPressOut={onPressOut}
+          onPressOut={handleRelease}
+          onDrag={handleDrag}
+          onLock={lockRecording}
+          isLocked={isLocked}
           isRecording={isRecording}
         />
         <FlipButton onPress={toggleCameraFacing} />
