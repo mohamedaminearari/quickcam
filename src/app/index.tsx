@@ -8,8 +8,8 @@ const ZOOM_PER_PIXEL = 0.02;
 import {
   Camera,
   CameraRef,
-  FlashMode,
   TargetCameraPosition,
+  TorchMode,
   useCameraDevice,
 } from "react-native-vision-camera";
 
@@ -24,7 +24,6 @@ import useCapture from "@/hooks/useCapture";
 
 export default function App() {
   const insets = useSafeAreaInsets();
-  const [flash, setFlash] = useState<FlashMode>("off");
   const [facing, setFacing] = useState<TargetCameraPosition>("back");
   const { isLoading, allGranted, requestAllPermissions } = useAppPermissions();
   const {
@@ -37,9 +36,10 @@ export default function App() {
     startRecording,
     onPressOut,
     lockRecording,
-  } = useCapture({ flash });
+  } = useCapture();
   const device = useCameraDevice(facing);
   const cameraRef = useRef<CameraRef>(null);
+  const [torch, setTorch] = useState<TorchMode>("off");
 
   if (isLoading) {
     return <View style={{ flex: 1, backgroundColor: "#000" }} />;
@@ -49,13 +49,18 @@ export default function App() {
     return <PermissionScreen onPress={requestAllPermissions} />;
   }
 
-  function toggleCameraFlash() {
-    setFlash((current) => (current === "off" ? "on" : "off"));
+  async function toggleCameraTorch() {
+    const next = torch === "off" ? "on" : "off";
+    try {
+      await cameraRef.current?.controller?.setTorchMode(next);
+      setTorch(next);
+    } catch (error) {}
   }
 
   function toggleCameraFacing() {
     if (isRecording) return;
     setFacing((current) => (current === "back" ? "front" : "back"));
+    setTorch("off");
   }
 
   async function openGallery() {
@@ -117,7 +122,9 @@ export default function App() {
       <View style={[styles.topBar, { paddingTop: insets.top + 12 }]}>
         <View />
         <View />
-        <FlashButton flash={flash} onPress={toggleCameraFlash} />
+        {device.hasTorch && (
+          <FlashButton flash={torch} onPress={toggleCameraTorch} />
+        )}
       </View>
       <View style={[styles.bottomBar, { paddingBottom: insets.bottom + 24 }]}>
         <GalleryButton onPress={openGallery} />
