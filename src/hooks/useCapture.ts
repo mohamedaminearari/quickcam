@@ -84,10 +84,12 @@ export default function useCapture({ flash }: Props) {
     }
   };
 
-  function onPressOut() {
+  async function onPressOut() {
     if (isRecordingRef.current === true) {
       resetRecording();
-      recorderRef.current?.stopRecording();
+      try {
+        await recorderRef.current?.stopRecording();
+      } catch (error) {}
     }
   }
 

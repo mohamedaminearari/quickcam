@@ -54,6 +54,7 @@ export default function App() {
   }
 
   function toggleCameraFacing() {
+    if (isRecording) return;
     setFacing((current) => (current === "back" ? "front" : "back"));
   }
 

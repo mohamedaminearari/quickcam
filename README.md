@@ -19,22 +19,22 @@
 - [x] Photos and videos captured in 16:9 portrait
 - [x] Remove the unused expo-camera package and its plugin (check the permissions in app.json first)
 - [x] Gallery button opens the last saved item, so videos show too
+- [x] Zoom by dragging the thumb up and down while holding the shutter
 
 ### To do
 
-- [ ] Zoom by dragging the thumb up and down while holding the shutter
 - [ ] Settings button and panel in the top bar
   - [ ] Aspect ratio (for example 4:3 and 16:9)
-  - [ ] Flash
+  - [x] Flash
 - [ ] UI polish: colors, bar backgrounds, accessibility labels
 - [ ] Ask for permissions again after a double denial (send the user to the app settings)
 - [ ] Test on more phones and screen sizes
 - [ ] Lock recording (hands-free video)
-  - [ ] Show a lock icon next to the shutter while the shutter is held for a video
-  - [ ] Detect the thumb sliding onto the lock without lifting the finger (needs a gesture-based shutter button, like the zoom task)
-  - [ ] When locked, keep recording after the finger lifts, and show the locked state (closed lock, shutter turns into a stop button)
-  - [ ] Tap the shutter while locked to stop and save the video
-  - [ ] Choose the lock position so it doesn't clash with the zoom drag (for example, the lock to the side, zoom drag up and down)
+  - [x] Show a lock icon next to the shutter while the shutter is held for a video
+  - [x] Detect the thumb sliding onto the lock without lifting the finger (needs a gesture-based shutter button, like the zoom task)
+  - [x] When locked, keep recording after the finger lifts, and show the locked state (closed lock, shutter turns into a stop button)
+  - [x] Tap the shutter while locked to stop and save the video
+  - [x] Choose the lock position so it doesn't clash with the zoom drag (for example, the lock to the side, zoom drag up and down)
   - [ ] Handle edge cases: app sent to the background or a phone call during a locked recording (stop and save what was recorded)
 
 - [ ] Visual feedback for captures
@@ -44,6 +44,9 @@
   - [ ] Video: confirmation after the recording stops, since saving finishes a moment later
   - [ ] Short vibration on photo taken and on recording start and stop (optional)
   - [ ] Show a clear, non-blocking message when a capture or a save fails (replaces the alert)
+
+- [ ] Switch camera while recording (hard: the recording stops when the camera changes, so it would need recording in segments and joining them)
+- [ ] Reset the recording and lock state if a recording ends by itself (storage full, system interruption, app sent to the background)
 
 ### Known limitations
 
